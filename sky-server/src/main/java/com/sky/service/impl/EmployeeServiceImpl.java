@@ -15,6 +15,7 @@ import com.sky.exception.PasswordErrorException;
 import com.sky.mapper.EmployeeMapper;
 import com.sky.result.PageResult;
 import com.sky.service.EmployeeService;
+import io.swagger.models.auth.In;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
@@ -99,5 +100,16 @@ public class EmployeeServiceImpl implements EmployeeService {
         Page<Employee> p = (Page<Employee>) employeeDTOList;
 
         return new PageResult<>(p.getTotal(), p.getResult());
+    }
+
+    /**
+     * 启用/禁用员工id
+     * @param status
+     * @param id
+     */
+    @Override
+    public void update(Integer status, Long id) {
+        Employee employee = Employee.builder().status(status).id(id).updateTime(LocalDateTime.now()).build();
+        employeeMapper.update(employee);
     }
 }

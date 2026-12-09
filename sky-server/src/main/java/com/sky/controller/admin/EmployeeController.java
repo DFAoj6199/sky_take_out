@@ -11,6 +11,7 @@ import com.sky.result.Result;
 import com.sky.service.EmployeeService;
 import com.sky.utils.JwtUtil;
 import com.sky.vo.EmployeeLoginVO;
+import io.swagger.models.auth.In;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -81,6 +82,22 @@ public class EmployeeController {
         log.info("分页查询员工：{}", employeePageQueryDTO);
         PageResult<Employee> result = employeeService.list(employeePageQueryDTO);
         return Result.success(result);
+    }
+
+    /**
+     * 启用、禁用员工账号
+     * @param status
+     * @return
+     */
+    @PostMapping("/status/{status}")
+    public Result update(@PathVariable Integer status, Long id) {
+        if ("1".equals(status)) {
+            log.info("启用 {} 号员工账号", id);
+        } else {
+            log.info("禁用 {} 号员工账号", id);
+        }
+        employeeService.update(status, id);
+        return Result.success();
     }
 
     /**
