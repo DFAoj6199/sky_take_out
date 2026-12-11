@@ -1,6 +1,7 @@
 package com.sky.mapper;
 
 import com.sky.annotation.AutoFill;
+import com.sky.dto.DishDTO;
 import com.sky.dto.DishPageQueryDTO;
 import com.sky.entity.Dish;
 import com.sky.enumeration.OperationType;
@@ -28,11 +29,13 @@ public interface DishMapper {
     List<DishVO> page(DishPageQueryDTO dishPageQueryDTO);
 
     @Select("select * from dish where id = #{id}")
-    Dish getById(Integer id);
+    Dish getById(Long id);
 
     /**
      * 根据食物id删除记录以及关联的口味
      * @param ids
      */
-    void delete(List<Integer> ids);
+    void delete(List<Long> ids);
+
+    void update(Dish dish);
 }

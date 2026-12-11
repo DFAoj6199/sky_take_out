@@ -13,5 +13,9 @@ public interface DishService {
 
     PageResult<DishVO> page(DishPageQueryDTO dishPageQueryDTO);
 
-    void deleteDish(List<Integer> ids);
+    void deleteDish(List<Long> ids);
+
+    DishVO getById(Long id);
+
+    void update(DishDTO dishDTO);
 }

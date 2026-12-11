@@ -77,10 +77,11 @@ public class DishServiceImpl implements DishService {
      * 批量删除菜品
      * @param ids
      */
+    @Transactional(rollbackFor = Exception.class)
     @Override
-    public void deleteDish(List<Integer> ids) {
+    public void deleteDish(List<Long> ids) {
         // 是否在售
-        for (Integer id : ids) {
+        for (Long id : ids) {
             Dish dish = dishMapper.getById(id);
             if (dish.getStatus() == 1) {
                 throw  new DeletionNotAllowedException(MessageConstant.DISH_ON_SALE);
@@ -95,5 +96,45 @@ public class DishServiceImpl implements DishService {
 
         // 批量删除
         dishMapper.delete(ids);
+    }
+
+    /**
+     * 根据ID查询菜品
+     * @param id
+     * @return
+     */
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public DishVO getById(Long id) {
+        Dish dish = dishMapper.getById(id);
+
+        List<DishFlavor> dishFlavors = dishFlavorMapper.getByDishId(id);
+
+        DishVO dishVO = new DishVO();
+        BeanUtils.copyProperties(dish, dishVO);
+        dishVO.setFlavors(dishFlavors);
+
+        return dishVO;
+    }
+
+    /**
+     * 修改菜品
+     * @param dishDTO
+     */
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void update(DishDTO dishDTO) {
+        Dish dish = new Dish();
+        BeanUtils.copyProperties(dishDTO, dish);
+        dishMapper.update(dish);
+
+        Long id = dish.getId();
+        dishFlavorMapper.deleteByDishId(id);
+
+        List<DishFlavor> dishFlavors = dishDTO.getFlavors();
+        if (!CollectionUtils.isEmpty(dishFlavors)) {
+            dishFlavors.forEach(dishFlavor -> dishFlavor.setDishId(id));
+            dishFlavorMapper.insertBatch(dishFlavors);
+        }
     }
 }

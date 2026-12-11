@@ -21,5 +21,5 @@ public interface SetmealMapper {
      * @param ids
      * @return
      */
-    List<Long> getByDishId(List<Integer> ids);
+    List<Long> getByDishId(List<Long> ids);
 }
