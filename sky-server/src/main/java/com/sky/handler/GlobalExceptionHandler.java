@@ -2,6 +2,7 @@ package com.sky.handler;
 
 import com.sky.constant.MessageConstant;
 import com.sky.exception.BaseException;
+import com.sky.exception.DeletionNotAllowedException;
 import com.sky.result.Result;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
@@ -47,6 +48,13 @@ public class GlobalExceptionHandler {
             return Result.error(MessageConstant.UNKNOWN_ERROR);
         }
 
+    }
+
+    @ExceptionHandler
+    public Result deleteDishException(DeletionNotAllowedException ex) {
+        String e = ex.getMessage();
+        log.error("异常：{}", e);
+        return Result.error(e);
     }
 
 }

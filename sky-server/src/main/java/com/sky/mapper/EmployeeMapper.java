@@ -1,11 +1,14 @@
 package com.sky.mapper;
 
+import com.sky.annotation.AutoFill;
 import com.sky.dto.EmployeeDTO;
 import com.sky.dto.EmployeePageQueryDTO;
 import com.sky.entity.Employee;
+import com.sky.enumeration.OperationType;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
@@ -24,6 +27,7 @@ public interface EmployeeMapper {
      * 添加员工
      * @param employeeDTO
      */
+    @AutoFill(type = OperationType.INSERT)
     @Insert("insert into employee(name, username, phone, sex, id_number, create_time, update_time, create_user, update_user) values " +
             "(#{name}, #{username}, #{phone}, #{sex}, #{idNumber}, #{createTime}, #{updateTime}, #{createUser}, #{updateUser})")
     void addEmployee(EmployeeDTO employeeDTO);
@@ -39,6 +43,7 @@ public interface EmployeeMapper {
      * 更新员工信息
      * @param employee
      */
+    @AutoFill(type = OperationType.UPDATE)
     void update(Employee employee);
 
     /**
