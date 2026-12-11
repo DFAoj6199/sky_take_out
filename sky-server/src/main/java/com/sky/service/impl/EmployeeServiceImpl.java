@@ -16,6 +16,7 @@ import com.sky.mapper.EmployeeMapper;
 import com.sky.result.PageResult;
 import com.sky.service.EmployeeService;
 import io.swagger.models.auth.In;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
@@ -103,13 +104,35 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     /**
-     * 启用/禁用员工id
+     * 启用/禁用员工
      * @param status
      * @param id
      */
     @Override
-    public void update(Integer status, Long id) {
+    public void updateStatus(Integer status, Long id) {
         Employee employee = Employee.builder().status(status).id(id).updateTime(LocalDateTime.now()).build();
+        employeeMapper.update(employee);
+    }
+
+    /**
+     * 根据id查询员工信息
+     * @param id
+     * @return
+     */
+    @Override
+    public Employee getById(Integer id) {
+        return employeeMapper.getById(id);
+    }
+
+    /**
+     * 编辑员工信息
+     * @param employeeDTO
+     */
+    @Override
+    public void update(EmployeeDTO employeeDTO) {
+        employeeDTO.setUpdateTime(LocalDateTime.now());
+        Employee employee = new Employee();
+        BeanUtils.copyProperties(employeeDTO, employee);
         employeeMapper.update(employee);
     }
 }

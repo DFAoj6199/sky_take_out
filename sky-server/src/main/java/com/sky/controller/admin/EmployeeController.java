@@ -90,13 +90,13 @@ public class EmployeeController {
      * @return
      */
     @PostMapping("/status/{status}")
-    public Result update(@PathVariable Integer status, Long id) {
+    public Result updateStatus(@PathVariable Integer status, Long id) {
         if ("1".equals(status)) {
             log.info("启用 {} 号员工账号", id);
         } else {
             log.info("禁用 {} 号员工账号", id);
         }
-        employeeService.update(status, id);
+        employeeService.updateStatus(status, id);
         return Result.success();
     }
 
@@ -107,6 +107,31 @@ public class EmployeeController {
      */
     @PostMapping("/logout")
     public Result<String> logout() {
+        return Result.success();
+    }
+
+
+    /**
+     * 根据id查询员工信息（查询回显）
+     * @param id
+     * @return
+     */
+    @GetMapping("/{id}")
+    public Result getById(@PathVariable Integer id) {
+        log.info("根据id {} 查询员工", id);
+        Employee employee = employeeService.getById(id);
+        return Result.success(employee);
+    }
+
+    /**
+     * 编辑员工信息
+     * @param employeeDTO
+     * @return
+     */
+    @PutMapping()
+    public Result update(@RequestBody EmployeeDTO employeeDTO) {
+        log.info("修改员工信息为{}", employeeDTO);
+        employeeService.update(employeeDTO);
         return Result.success();
     }
 
