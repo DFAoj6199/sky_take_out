@@ -15,4 +15,8 @@ public interface SetmealService {
     void setStatus(Integer status, Long id);
 
     void delete(List<Long> ids);
+
+    SetmealVO getById(Long id);
+
+    void update(SetmealDTO setmealDTO);
 }
