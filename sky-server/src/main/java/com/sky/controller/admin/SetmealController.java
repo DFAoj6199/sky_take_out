@@ -40,4 +40,21 @@ public class SetmealController {
         PageResult<SetmealVO> pageResult = setmealService.page(setmealPageQueryDTO);
         return Result.success(pageResult);
     }
+
+    /**
+     * 套餐起售、停售
+     * @param status
+     * @param id
+     * @return
+     */
+    @PostMapping("/status/{status}")
+    public Result setStatus(@PathVariable Integer status, Long id) {
+        if (status == 1) {
+            log.info("起售套餐 {}", id);
+        } else {
+            log.info("停售套餐 {}", id);
+        }
+        setmealService.setStatus(status, id);
+        return Result.success();
+    }
 }

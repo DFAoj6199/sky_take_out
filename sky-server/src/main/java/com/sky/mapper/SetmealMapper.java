@@ -34,4 +34,7 @@ public interface SetmealMapper {
     void insert(Setmeal setmeal);
 
     Page<SetmealVO> page(SetmealPageQueryDTO setmealPageQueryDTO);
+
+    @AutoFill(type = OperationType.UPDATE)
+    void update(Setmeal setmeal);
 }

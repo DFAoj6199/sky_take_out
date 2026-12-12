@@ -9,4 +9,6 @@ public interface SetmealService {
     void add(SetmealDTO setmealDTO);
 
     PageResult<SetmealVO> page(SetmealPageQueryDTO setmealPageQueryDTO);
+
+    void setStatus(Integer status, Long id);
 }
