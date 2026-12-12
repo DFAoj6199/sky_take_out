@@ -18,4 +18,6 @@ public interface DishService {
     DishVO getById(Long id);
 
     void update(DishDTO dishDTO);
+
+    void setStatus(Integer status, Long id);
 }

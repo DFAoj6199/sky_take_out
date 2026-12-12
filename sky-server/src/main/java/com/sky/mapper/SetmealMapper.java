@@ -1,7 +1,11 @@
 package com.sky.mapper;
 
+import com.sky.annotation.AutoFill;
+import com.sky.entity.Setmeal;
+import com.sky.enumeration.OperationType;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 
@@ -22,4 +26,7 @@ public interface SetmealMapper {
      * @return
      */
     List<Long> getByDishId(List<Long> ids);
+
+    @AutoFill(type = OperationType.INSERT)
+    void insert(Setmeal setmeal);
 }
