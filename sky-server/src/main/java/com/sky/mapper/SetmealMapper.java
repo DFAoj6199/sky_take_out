@@ -1,8 +1,11 @@
 package com.sky.mapper;
 
+import com.github.pagehelper.Page;
 import com.sky.annotation.AutoFill;
+import com.sky.dto.SetmealPageQueryDTO;
 import com.sky.entity.Setmeal;
 import com.sky.enumeration.OperationType;
+import com.sky.vo.SetmealVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,4 +32,6 @@ public interface SetmealMapper {
 
     @AutoFill(type = OperationType.INSERT)
     void insert(Setmeal setmeal);
+
+    Page<SetmealVO> page(SetmealPageQueryDTO setmealPageQueryDTO);
 }
