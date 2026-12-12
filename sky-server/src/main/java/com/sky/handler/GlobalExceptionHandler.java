@@ -3,6 +3,7 @@ package com.sky.handler;
 import com.sky.constant.MessageConstant;
 import com.sky.exception.BaseException;
 import com.sky.exception.DeletionNotAllowedException;
+import com.sky.exception.SetmealEnableFailedException;
 import com.sky.result.Result;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
@@ -55,6 +56,13 @@ public class GlobalExceptionHandler {
         String e = ex.getMessage();
         log.error("异常：{}", e);
         return Result.error(e);
+    }
+
+    @ExceptionHandler
+    public Result SetmealEnableFailedException(SetmealEnableFailedException e) {
+        String msg = e.getMessage();
+        log.info("异常信息：{}", msg);
+        return Result.error(msg);
     }
 
 }

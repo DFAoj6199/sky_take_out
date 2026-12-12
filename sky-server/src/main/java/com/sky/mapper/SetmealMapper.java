@@ -37,4 +37,9 @@ public interface SetmealMapper {
 
     @AutoFill(type = OperationType.UPDATE)
     void update(Setmeal setmeal);
+
+    @Select("select * from setmeal where id = #{id}")
+    Setmeal getById(Long id);
+
+    void deleteIds(List<Long> ids);
 }

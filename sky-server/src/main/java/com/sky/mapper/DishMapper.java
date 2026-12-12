@@ -42,4 +42,7 @@ public interface DishMapper {
 
     @Select("select * from dish where category_id = #{id}")
     List<Dish> getByCategoryId(Long categoryId);
+
+    @Select("select d.* from setmeal_dish sd join dish d on sd.dish_id = d.id where sd.setmeal_id = #{id}")
+    List<Dish> getBySetMealId(Long id);
 }
