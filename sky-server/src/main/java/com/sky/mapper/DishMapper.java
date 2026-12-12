@@ -39,4 +39,7 @@ public interface DishMapper {
 
     @AutoFill(type = OperationType.UPDATE)
     void update(Dish dish);
+
+    @Select("select * from dish where category_id = #{id}")
+    List<Dish> getByCategoryId(Long categoryId);
 }

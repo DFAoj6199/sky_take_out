@@ -20,4 +20,6 @@ public interface DishService {
     void update(DishDTO dishDTO);
 
     void setStatus(Integer status, Long id);
+
+    List<Dish> getByCategoryId(Long categoryId);
 }

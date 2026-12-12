@@ -99,4 +99,16 @@ public class DishController {
         dishService.setStatus(status, id);
         return Result.success();
     }
+
+    /**
+     * 根据分类id查询菜品
+     * @param categoryId
+     * @return
+     */
+    @GetMapping("/list")
+    public Result getByCategoryId(Long categoryId) {
+        log.info("根据分类ID {} 查询菜品", categoryId);
+        List<Dish> dish = dishService.getByCategoryId(categoryId);
+        return Result.success(dish);
+    }
 }
