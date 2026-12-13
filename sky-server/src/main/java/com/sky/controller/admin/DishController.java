@@ -10,10 +10,12 @@ import com.sky.service.DishService;
 import com.sky.vo.DishVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 
 @Slf4j
 @RestController
@@ -21,7 +23,9 @@ import java.util.List;
 public class DishController {
 
     @Autowired
-    public DishService dishService;
+    private DishService dishService;
+    @Autowired
+    private RedisTemplate redisTemplate;
 
     /**
      * 添加菜品
@@ -32,6 +36,11 @@ public class DishController {
     public Result addDish(@RequestBody DishDTO dishDTO) {
         log.info("添加菜品 {}", dishDTO);
         dishService.addDish(dishDTO);
+
+        // 清空此菜品下的缓存
+        String key = "dish_" + dishDTO.getCategoryId();
+        cleanCache(key);
+
         return Result.success();
     }
 
@@ -56,6 +65,10 @@ public class DishController {
     public Result deleteDish(@RequestParam List<Long> ids) {
         log.info("批量删除菜品：{}", ids.toString());
         dishService.deleteDish(ids);
+
+        // 删除所有菜品缓存
+        cleanCache("dish_*");
+
         return Result.success();
     }
 
@@ -80,6 +93,10 @@ public class DishController {
     public Result update(@RequestBody DishDTO dishDTO) {
         log.info("修改菜品{}", dishDTO);
         dishService.update(dishDTO);
+
+        // 删除所有菜品缓存
+        cleanCache("dish_*");
+
         return Result.success();
     }
 
@@ -97,6 +114,10 @@ public class DishController {
             log.info("停售菜品 {}", id);
         }
         dishService.setStatus(status, id);
+
+        // 删除所有菜品缓存
+        cleanCache("dish_*");
+
         return Result.success();
     }
 
@@ -110,5 +131,14 @@ public class DishController {
         log.info("根据分类ID {} 查询菜品", categoryId);
         List<Dish> dish = dishService.getByCategoryId(categoryId);
         return Result.success(dish);
+    }
+
+    /**
+     * 清空key匹配pattern的Redis缓存
+     * @param pattern
+     */
+    public void cleanCache(String pattern) {
+        Set keys = redisTemplate.keys(pattern);
+        redisTemplate.delete(keys);
     }
 }
