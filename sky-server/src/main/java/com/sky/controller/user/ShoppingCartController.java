@@ -41,4 +41,15 @@ public class ShoppingCartController {
         return Result.success(shoppingCartList);
     }
 
+    /**
+     * 清空购物车
+     * @return
+     */
+    @DeleteMapping("/clean")
+    public Result clean() {
+        log.info("清空购物车");
+        shoppingCartService.clean();
+        return Result.success();
+    }
+
 }
