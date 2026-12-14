@@ -52,4 +52,16 @@ public class ShoppingCartController {
         return Result.success();
     }
 
+    /**
+     * 购物车商品数量减少
+     * @param shoppingCartDTO
+     * @return
+     */
+    @PostMapping("/sub")
+    public Result sub(@RequestBody ShoppingCartDTO shoppingCartDTO) {
+        log.info("购物车商品 {} 数量减少", shoppingCartDTO);
+        shoppingCartService.sub(shoppingCartDTO);
+        return Result.success();
+    }
+
 }

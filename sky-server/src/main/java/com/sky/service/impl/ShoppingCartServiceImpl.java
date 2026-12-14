@@ -45,7 +45,7 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
         if (shoppingCartList != null && shoppingCartList.size() == 1) {
             shoppingCart = shoppingCartList.get(0);
             shoppingCart.setNumber(shoppingCart.getNumber() + 1);
-            shoppingCartMapper.increaseNumber(shoppingCart);
+            shoppingCartMapper.updateNumber(shoppingCart);
         } else {
             Long dishId = shoppingCart.getDishId();
             if (dishId == null) {
@@ -82,5 +82,27 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
     @Override
     public void clean() {
         shoppingCartMapper.clean(BaseContext.getCurrentId());
+    }
+
+    /**
+     * 购物车商品数量减少
+     * @param shoppingCartDTO
+     */
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void sub(ShoppingCartDTO shoppingCartDTO) {
+        ShoppingCart shoppingCart = ShoppingCart.builder().dishId(shoppingCartDTO.getDishId())
+                .setmealId(shoppingCartDTO.getSetmealId())
+                .dishFlavor(shoppingCartDTO.getDishFlavor())
+                .build();
+        List<ShoppingCart> shoppingCartList = shoppingCartMapper.list(shoppingCart);
+        shoppingCart = shoppingCartList.get(0);
+        Integer number = shoppingCart.getNumber();
+        if (number == 1) {
+            shoppingCartMapper.deleteById(shoppingCart.getId());
+        } else {
+            shoppingCart.setNumber(number - 1);
+            shoppingCartMapper.updateNumber(shoppingCart);
+        }
     }
 }
