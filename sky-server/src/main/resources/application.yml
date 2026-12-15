@@ -60,3 +60,7 @@ sky:
     weChatPayCertFilePath: ${sky.wechat.weChatPayCertFilePath}
     notifyUrl: ${sky.wechat.notifyUrl}
     refundNotifyUrl: ${sky.wechat.refundNotifyUrl}
+  shop:
+    address: 广东省深圳市龙岗区龙城街道黄阁坑社区龙翔大道3001号华润万象生活大运中心
+  amap:
+    key: ${AMAP_KEY}

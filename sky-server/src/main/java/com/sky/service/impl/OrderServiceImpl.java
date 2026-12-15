@@ -1,5 +1,7 @@
 package com.sky.service.impl;
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
@@ -13,6 +15,7 @@ import com.sky.exception.ShoppingCartBusinessException;
 import com.sky.mapper.*;
 import com.sky.result.PageResult;
 import com.sky.service.OrderService;
+import com.sky.utils.HttpClientUtil;
 import com.sky.utils.WeChatPayUtil;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderStatisticsVO;
@@ -22,6 +25,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.aspectj.weaver.ast.Or;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.annotation.Order;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -49,6 +53,12 @@ public class OrderServiceImpl implements OrderService {
     private UserMapper userMapper;
     @Autowired
     private WeChatPayUtil weChatPayUtil;
+
+    @Value("${sky.shop.address}")
+    private String shopAddress;
+
+    @Value("${sky.amap.key}")
+    private String key;
     /**
      * 订单支付
      *
@@ -120,6 +130,10 @@ public class OrderServiceImpl implements OrderService {
         if (addressBook == null) {
             throw new AddressBookBusinessException(MessageConstant.ADDRESS_BOOK_IS_NULL);
         }
+
+        // 检查是否超出配送范围
+        String userAddress = addressBook.getProvinceName() + addressBook.getCityName() + addressBook.getDistrictName() + addressBook.getDetail();
+        checkOutOfRange(userAddress);
 
         Long userId = BaseContext.getCurrentId();
 
@@ -472,5 +486,53 @@ public class OrderServiceImpl implements OrderService {
         orders.setDeliveryTime(LocalDateTime.now());
 
         orderMapper.update(orders);
+    }
+
+    private void checkOutOfRange(String userAddress) {
+        String origin = getLocation(shopAddress);
+        String destination = getLocation(userAddress);
+
+        Map<String , String> map = new HashMap<>();
+        map.put("key", key);
+        map.put("origin", origin);
+        map.put("destination", destination);
+
+        String distance;
+
+        String json = HttpClientUtil.doGet("https://restapi.amap.com/v5/direction/bicycling?parameters", map);
+        JSONObject res = JSON.parseObject(json);
+
+        if ("1".equals(res.getString("status"))) {
+            JSONObject route = res.getJSONObject("route");
+            JSONArray paths = route.getJSONArray("paths");
+            distance = paths.getJSONObject(0).getString("distance");
+        } else {
+            throw new OrderBusinessException("路径解析失败");
+        }
+
+        if (Integer.parseInt(distance) > 5000) {
+            log.error("客户距商家 {} 米，超出配送范围！", distance);
+            throw new OrderBusinessException("超出配送范围");
+        }
+        log.info("客户距商家 {} 米", distance);
+    }
+
+    private String getLocation(String Address) {
+        Map<String, String> map = new HashMap<>();
+        map.put("key", key);
+        map.put("address", Address);
+
+        String json = HttpClientUtil.doGet("https://restapi.amap.com/v3/geocode/geo?parameters", map);
+        String location;
+
+        JSONObject jsonObject = JSON.parseObject(json);
+        if ("1".equals(jsonObject.getString("status"))) {
+            JSONArray geocodes = jsonObject.getJSONArray("geocodes");
+            location = geocodes.getJSONObject(0).getString("location");
+        } else {
+            throw new OrderBusinessException("店铺解析失败");
+        }
+
+        return location;
     }
 }
