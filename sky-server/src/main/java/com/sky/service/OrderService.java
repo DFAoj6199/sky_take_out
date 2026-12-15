@@ -1,5 +1,6 @@
 package com.sky.service;
 
+import com.github.pagehelper.Page;
 import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.dto.OrdersPaymentDTO;
 import com.sky.dto.OrdersSubmitDTO;
@@ -31,4 +32,6 @@ public interface OrderService {
     void cancel(Long id) throws Exception;
 
     void repetition(Long id);
+
+    PageResult<OrderVO> conditionSearch(OrdersPageQueryDTO ordersPageQueryDTO);
 }

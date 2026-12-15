@@ -269,4 +269,57 @@ public class OrderServiceImpl implements OrderService {
 
         shoppingCartMapper.insertBatch(shoppingCartList);
     }
+
+    /**
+     * 订单搜索
+     * @param ordersPageQueryDTO
+     * @return
+     */
+    @Override
+    public PageResult<OrderVO> conditionSearch(OrdersPageQueryDTO ordersPageQueryDTO) {
+        PageHelper.startPage(ordersPageQueryDTO.getPage(), ordersPageQueryDTO.getPageSize());
+
+        Page<Orders> page = orderMapper.pageQuery(ordersPageQueryDTO);
+
+        List<OrderVO> orderVOS = getOrderVOS(page);
+
+        return new PageResult<>(page.getTotal(), orderVOS);
+    }
+
+    /**
+     * 获得订单
+     * @param pages
+     * @return
+     */
+    private List<OrderVO> getOrderVOS(Page<Orders> pages) {
+        List<OrderVO> orderVOList = new ArrayList<>();
+
+        List<Orders> page = pages.getResult();
+
+        if (!CollectionUtils.isEmpty(page)) {
+            for (Orders orders : page) {
+                OrderVO orderVO = new OrderVO();
+                BeanUtils.copyProperties(orders, orderVO);
+
+                List<OrderDetail> orderDetailList = orderDetailMapper.getByOrderId(orders.getId());
+
+                String orderDishes = getOrderDishes(orderDetailList);
+                orderVO.setOrderDishes(orderDishes);
+                //orderVO.setOrderDetailList(orderDetailList);
+
+                orderVOList.add(orderVO);
+            }
+        }
+
+
+        return orderVOList;
+    }
+
+    private String getOrderDishes(List<OrderDetail> orderDetailList) {
+        StringBuilder sb = new StringBuilder();
+        for (OrderDetail orderDetail : orderDetailList) {
+            sb.append(orderDetail.getName()).append("*").append(orderDetail.getNumber().toString()).append(";");
+        }
+        return sb.toString();
+    }
 }
