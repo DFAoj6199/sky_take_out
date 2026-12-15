@@ -29,4 +29,6 @@ public interface OrderService {
     OrderVO getById(Long id);
 
     void cancel(Long id) throws Exception;
+
+    void repetition(Long id);
 }
