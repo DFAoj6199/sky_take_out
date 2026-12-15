@@ -22,7 +22,7 @@ public class OrdersDTO implements Serializable {
     private Long userId;
 
     //地址id
-    private Long addressBookId;
+    private Long addressBookId; //
 
     //下单时间
     private LocalDateTime orderTime;
@@ -31,13 +31,13 @@ public class OrdersDTO implements Serializable {
     private LocalDateTime checkoutTime;
 
     //支付方式 1微信，2支付宝
-    private Integer payMethod;
+    private Integer payMethod; //
 
     //实收金额
     private BigDecimal amount;
 
     //备注
-    private String remark;
+    private String remark; //
 
     //用户名
     private String userName;
