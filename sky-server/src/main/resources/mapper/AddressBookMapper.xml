@@ -38,6 +38,18 @@
             <if test="isDefault != null">
                 is_default = #{isDefault},
             </if>
+            <if test="provinceCode != null and provinceName != null and provinceName != ''">
+                province_code = #{provinceCode},
+                province_name = #{provinceName},
+            </if>
+            <if test="cityCode != null and cityName != null and cityName != ''">
+                city_code = #{cityCode},
+                city_name = #{cityName},
+            </if>
+            <if test="districtCode != null and districtName != null and districtName != ''">
+                district_code = #{districtCode},
+                district_name = #{districtName},
+            </if>
         </set>
         where id = #{id}
     </update>
