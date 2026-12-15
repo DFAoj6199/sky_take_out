@@ -33,4 +33,6 @@ public interface OrderMapper {
 
     @Select("select count(id) number from orders where status = #{status}")
     Integer getByStatus(Integer status);
+
+    void updateByNumber(Orders orders);
 }

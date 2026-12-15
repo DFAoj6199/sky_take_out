@@ -43,6 +43,15 @@
         </set>
         where id = #{id}
     </update>
+    <update id="updateByNumber">
+        update orders
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="payMethod != null">pay_method = #{payMethod},</if>
+            <if test="payStatus != null">pay_status = #{status}</if>
+        </set>
+        where number = #{number} and user_id = #{userId}
+    </update>
     <select id="pageQuery" resultType="com.sky.entity.Orders">
         select * from orders
         <where>

@@ -1,9 +1,7 @@
 package com.sky.service;
 
 import com.github.pagehelper.Page;
-import com.sky.dto.OrdersPageQueryDTO;
-import com.sky.dto.OrdersPaymentDTO;
-import com.sky.dto.OrdersSubmitDTO;
+import com.sky.dto.*;
 import com.sky.result.PageResult;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderStatisticsVO;
@@ -18,7 +16,7 @@ public interface OrderService {
      * @param ordersPaymentDTO
      * @return
      */
-    OrderPaymentVO payment(OrdersPaymentDTO ordersPaymentDTO) throws Exception;
+    void payment(OrdersPaymentDTO ordersPaymentDTO) throws Exception;
 
     /**
      * 支付成功，修改订单状态
@@ -37,4 +35,10 @@ public interface OrderService {
     PageResult<OrderVO> conditionSearch(OrdersPageQueryDTO ordersPageQueryDTO);
 
     OrderStatisticsVO statistics();
+
+    void confirm(OrdersConfirmDTO ordersConfirmDTO);
+
+    void rejection(OrdersRejectionDTO ordersRejectionDTO) throws Exception;
+
+    void adminCancel(OrdersCancelDTO ordersCancelDTO);
 }
