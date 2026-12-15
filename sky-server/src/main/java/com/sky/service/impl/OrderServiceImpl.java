@@ -17,6 +17,7 @@ import com.sky.result.PageResult;
 import com.sky.service.OrderService;
 import com.sky.utils.WeChatPayUtil;
 import com.sky.vo.OrderPaymentVO;
+import com.sky.vo.OrderStatisticsVO;
 import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
 import org.aspectj.weaver.ast.Or;
@@ -315,11 +316,33 @@ public class OrderServiceImpl implements OrderService {
         return orderVOList;
     }
 
+    /**
+     * 拼接订单菜品信息
+     * @param orderDetailList
+     * @return
+     */
     private String getOrderDishes(List<OrderDetail> orderDetailList) {
         StringBuilder sb = new StringBuilder();
         for (OrderDetail orderDetail : orderDetailList) {
             sb.append(orderDetail.getName()).append("*").append(orderDetail.getNumber().toString()).append(";");
         }
         return sb.toString();
+    }
+
+    /**
+     * 获取各状态订单数量
+     * @return
+     */
+    @Override
+    public OrderStatisticsVO statistics() {
+        Integer confirmed = orderMapper.getByStatus(Orders.CONFIRMED);
+        Integer deliveryInProgress = orderMapper.getByStatus(Orders.DELIVERY_IN_PROGRESS);
+        Integer toBeConfirmed = orderMapper.getByStatus(Orders.TO_BE_CONFIRMED);
+
+        return OrderStatisticsVO.builder()
+                .confirmed(confirmed)
+                .deliveryInProgress(deliveryInProgress)
+                .toBeConfirmed(toBeConfirmed)
+                .build();
     }
 }
