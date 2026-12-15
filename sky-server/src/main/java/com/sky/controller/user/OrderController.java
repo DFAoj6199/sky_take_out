@@ -8,6 +8,7 @@ import com.sky.result.Result;
 import com.sky.service.OrderService;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderSubmitVO;
+import com.sky.vo.OrderVO;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,6 +59,18 @@ public class OrderController {
         log.info("查询历史订单 {}", ordersPageQueryDTO);
         PageResult pageResult = orderService.historyOrders(ordersPageQueryDTO);
         return Result.success(pageResult);
+    }
+
+    /**
+     * 根据订单ID查询订单详情
+     * @param id
+     * @return
+     */
+    @GetMapping("/orderDetail/{id}")
+    public Result orderDetail(@PathVariable Long id) {
+        log.info("查询订单 {} 详情", id);
+        OrderVO orderVO = orderService.getById(id);
+        return Result.success(orderVO);
     }
 
 }
