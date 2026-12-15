@@ -27,4 +27,6 @@ public interface OrderService {
     PageResult historyOrders(OrdersPageQueryDTO ordersPageQueryDTO);
 
     OrderVO getById(Long id);
+
+    void cancel(Long id) throws Exception;
 }
