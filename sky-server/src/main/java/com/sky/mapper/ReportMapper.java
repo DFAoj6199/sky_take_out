@@ -16,4 +16,7 @@ public interface ReportMapper {
 
     @Select("select DATE(create_time) create_date, count(user.id) user_count from user where DATE(create_time) between #{begin} and #{end} group by DATE(create_time)")
     List<Map<String, Object>> userStatistic(LocalDate begin, LocalDate end);
+
+    @Select("select DATE(order_time) order_date,count(IF(status = 5, 1, NULL)) complete_order,count(IF(status = 5, NULL, 1)) other_order from orders where DATE(order_time) between #{begin} and #{end} group by DATE(order_time);\n")
+    List<Map<String, Object>> orderStatistic(LocalDate begin, LocalDate end);
 }

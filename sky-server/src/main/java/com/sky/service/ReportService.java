@@ -1,6 +1,7 @@
 package com.sky.service;
 
 import com.sky.dto.DataOverViewQueryDTO;
+import com.sky.vo.OrderReportVO;
 import com.sky.vo.TurnoverReportVO;
 import com.sky.vo.UserReportVO;
 
@@ -10,4 +11,6 @@ public interface ReportService {
     TurnoverReportVO turnover(LocalDate begin, LocalDate end);
 
     UserReportVO userStatistic(LocalDate begin, LocalDate end);
+
+    OrderReportVO orderStatistics(LocalDate begin, LocalDate end);
 }

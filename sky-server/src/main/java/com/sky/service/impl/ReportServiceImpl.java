@@ -3,6 +3,7 @@ package com.sky.service.impl;
 import com.sky.dto.DataOverViewQueryDTO;
 import com.sky.mapper.ReportMapper;
 import com.sky.service.ReportService;
+import com.sky.vo.OrderReportVO;
 import com.sky.vo.TurnoverReportVO;
 import com.sky.vo.UserReportVO;
 import io.swagger.models.auth.In;
@@ -97,6 +98,56 @@ public class ReportServiceImpl implements ReportService {
                 .dateList(dateList.toString())
                 .newUserList(newUserList.toString())
                 .totalUserList(totalUserList.toString())
+                .build();
+    }
+
+    /**
+     * 订单统计
+     * @param begin
+     * @param end
+     * @return
+     */
+    @Override
+    public OrderReportVO orderStatistics(LocalDate begin, LocalDate end) {
+        List<Map<String, Object>> map = reportMapper.orderStatistic(begin, end);
+
+        Map<String, Map<String, Object>> mapMap = new HashMap<>();
+        for (Map<String, Object> m : map) {
+            String key = m.get("order_date").toString();
+            mapMap.put(key, m);
+        }
+
+        List<String> dateList = new ArrayList<>();
+        List<Long> orderCountList = new ArrayList<>();
+        List<Long> validOrderCountList = new ArrayList<>();
+        Long totalOrderCount = 0L;
+        Long validOrderCount = 0L;
+
+        for (LocalDate date = begin; !date.isAfter(end); date = date.plusDays(1)) {
+            String key = date.toString();
+            dateList.add(key);
+
+            Map<String, Object> objectMap = mapMap.get(key);
+            Long completeOrder = objectMap == null ? 0L : (Long) objectMap.get("complete_order");
+            Long other_order = objectMap == null ? 0L : (Long) objectMap.get("other_order");
+            orderCountList.add(completeOrder + other_order);
+            validOrderCountList.add(completeOrder);
+            totalOrderCount = totalOrderCount + completeOrder + other_order;
+            validOrderCount += completeOrder;
+        }
+
+        Double orderCompletionRate = 0.0;
+        if (totalOrderCount != 0) {
+            orderCompletionRate = validOrderCount * 1.0 / totalOrderCount;
+        }
+
+        return OrderReportVO.builder()
+                .dateList(dateList.toString())
+                .orderCountList(orderCountList.toString())
+                .validOrderCountList(validOrderCountList.toString())
+                .totalOrderCount(totalOrderCount)
+                .validOrderCount(validOrderCount)
+                .orderCompletionRate(orderCompletionRate)
                 .build();
     }
 }
