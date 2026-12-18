@@ -1,0 +1,16 @@
+package com.sky.mapper;
+
+import com.sky.dto.DataOverViewQueryDTO;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Select;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+
+@Mapper
+public interface ReportMapper {
+    @Select("select DATE(order_time) order_date, SUM(amount) amount from orders where pay_status = 1 and DATE(order_time) between #{begin} and #{end} group by DATE(order_time) order by DATE(order_time)")
+    List<Map<String, Object>> getStatistic(LocalDate begin, LocalDate end);
+}
