@@ -56,8 +56,8 @@ public class ReportServiceImpl implements ReportService {
         }
 
         return TurnoverReportVO.builder()
-                .dateList(dateList.toString())
-                .turnoverList(turnoverList.toString())
+                .dateList(ListToString(dateList))
+                .turnoverList(ListToString(turnoverList))
                 .build();
     }
 
@@ -97,9 +97,9 @@ public class ReportServiceImpl implements ReportService {
         }
 
         return UserReportVO.builder()
-                .dateList(dateList.toString())
-                .newUserList(newUserList.toString())
-                .totalUserList(totalUserList.toString())
+                .dateList(ListToString(dateList))
+                .newUserList(ListToString(newUserList))
+                .totalUserList(ListToString(totalUserList))
                 .build();
     }
 
@@ -144,9 +144,9 @@ public class ReportServiceImpl implements ReportService {
         }
 
         return OrderReportVO.builder()
-                .dateList(dateList.toString())
-                .orderCountList(orderCountList.toString())
-                .validOrderCountList(validOrderCountList.toString())
+                .dateList(ListToString(dateList))
+                .orderCountList(ListToString(orderCountList))
+                .validOrderCountList(ListToString(validOrderCountList))
                 .totalOrderCount(totalOrderCount)
                 .validOrderCount(validOrderCount)
                 .orderCompletionRate(orderCompletionRate)
@@ -167,8 +167,26 @@ public class ReportServiceImpl implements ReportService {
         List<Object> numberList = mapList.stream().map(t -> t.get("total")).collect(Collectors.toList());
 
         return SalesTop10ReportVO.builder()
-                .nameList(nameList.toString())
-                .numberList(numberList.toString())
+                .nameList(ListToString(nameList))
+                .numberList(ListToString(numberList))
                 .build();
+    }
+
+    /**
+     * 将集合转为符合EChart要求的String
+     * 每个元素以逗号分隔
+     * @param list
+     * @return
+     */
+    private String ListToString(List<?> list) {
+        Integer size = list.size();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < size; i++) {
+            sb.append(String.valueOf(list.get(i)));
+            if (i < size - 1) {
+                sb.append(",");
+            }
+        }
+        return sb.toString();
     }
 }
