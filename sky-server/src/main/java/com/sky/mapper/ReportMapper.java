@@ -19,4 +19,7 @@ public interface ReportMapper {
 
     @Select("select DATE(order_time) order_date,count(IF(status = 5, 1, NULL)) complete_order,count(IF(status = 5, NULL, 1)) other_order from orders where DATE(order_time) between #{begin} and #{end} group by DATE(order_time);\n")
     List<Map<String, Object>> orderStatistic(LocalDate begin, LocalDate end);
+
+    @Select("select od.name, sum(od.number) total from order_detail od join orders o on od.order_id = o.id where o.status = 5 and DATE(o.order_time) between #{begin} and #{end} group by name order by total desc limit 0, 10")
+    List<Map<String, Object>> getTop10(LocalDate begin, LocalDate end);
 }
