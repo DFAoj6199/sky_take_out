@@ -48,7 +48,8 @@
         <set>
             <if test="status != null">status = #{status},</if>
             <if test="payMethod != null">pay_method = #{payMethod},</if>
-            <if test="payStatus != null">pay_status = #{payStatus}</if>
+            <if test="payStatus != null">pay_status = #{payStatus},</if>
+            <if test="checkoutTime != null">checkout_time = #{checkoutTime}</if>
         </set>
         where number = #{number} and user_id = #{userId}
     </update>

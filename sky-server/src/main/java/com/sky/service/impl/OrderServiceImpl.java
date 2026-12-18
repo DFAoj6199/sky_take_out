@@ -92,7 +92,7 @@ public class OrderServiceImpl implements OrderService {
 //        OrderPaymentVO vo = new OrderPaymentVO();
 
         Orders orders = Orders.builder().userId(userId).number(ordersPaymentDTO.getOrderNumber())
-                .payMethod(1).payStatus(Orders.PAID).status(Orders.TO_BE_CONFIRMED).build();
+                .payMethod(1).payStatus(Orders.PAID).status(Orders.TO_BE_CONFIRMED).checkoutTime(LocalDateTime.now()).build();
 
         Map<String ,Object> context = new HashMap<>();
         context.put("type", 1);
