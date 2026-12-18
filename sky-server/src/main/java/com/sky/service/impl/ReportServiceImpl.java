@@ -4,6 +4,9 @@ import com.sky.dto.DataOverViewQueryDTO;
 import com.sky.mapper.ReportMapper;
 import com.sky.service.ReportService;
 import com.sky.vo.TurnoverReportVO;
+import com.sky.vo.UserReportVO;
+import io.swagger.models.auth.In;
+import org.apache.commons.collections4.list.GrowthList;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -52,6 +55,48 @@ public class ReportServiceImpl implements ReportService {
         return TurnoverReportVO.builder()
                 .dateList(dateList.toString())
                 .turnoverList(turnoverList.toString())
+                .build();
+    }
+
+    /**
+     * 用户统计
+     * @param begin
+     * @param end
+     * @return
+     */
+    @Override
+    public UserReportVO userStatistic(LocalDate begin, LocalDate end) {
+        List<Map<String, Object>> mapList = reportMapper.userStatistic(begin, end);
+
+        Map<String, Map<String, Object>> stringMapMap = new HashMap<>();
+        for (Map<String, Object> m : mapList) {
+            String date = m.get("create_date").toString();
+            stringMapMap.put(date, m);
+        }
+
+        List<String> dateList = new ArrayList<>();
+        List<Long> newUserList = new ArrayList<>();
+        List<Long> totalUserList = new ArrayList<>();
+
+        Long ttl = 0L;
+
+        for (LocalDate date = begin; !date.isAfter(end); date = date.plusDays(1)) {
+            String key = date.toString();
+            dateList.add(key);
+            Map<String, Object> stringObjectMap = stringMapMap.get(key);
+            Object val = stringObjectMap == null ? null : stringObjectMap.get("user_count");
+
+            Long newUser = val == null ? 0L : (Long) val;
+            ttl += newUser;
+
+            newUserList.add(newUser);
+            totalUserList.add(ttl);
+        }
+
+        return UserReportVO.builder()
+                .dateList(dateList.toString())
+                .newUserList(newUserList.toString())
+                .totalUserList(totalUserList.toString())
                 .build();
     }
 }

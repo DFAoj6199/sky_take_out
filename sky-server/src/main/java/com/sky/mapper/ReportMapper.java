@@ -13,4 +13,7 @@ import java.util.Map;
 public interface ReportMapper {
     @Select("select DATE(order_time) order_date, SUM(amount) amount from orders where pay_status = 1 and DATE(order_time) between #{begin} and #{end} group by DATE(order_time) order by DATE(order_time)")
     List<Map<String, Object>> getStatistic(LocalDate begin, LocalDate end);
+
+    @Select("select DATE(create_time) create_date, count(user.id) user_count from user where DATE(create_time) between #{begin} and #{end} group by DATE(create_time)")
+    List<Map<String, Object>> userStatistic(LocalDate begin, LocalDate end);
 }

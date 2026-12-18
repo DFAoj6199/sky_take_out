@@ -4,6 +4,7 @@ import com.sky.dto.DataOverViewQueryDTO;
 import com.sky.result.Result;
 import com.sky.service.ReportService;
 import com.sky.vo.TurnoverReportVO;
+import com.sky.vo.UserReportVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -39,6 +40,24 @@ public class ReportController {
         log.info("营业额统计：{}, {}", begin, end);
         TurnoverReportVO turnoverReportVO = reportService.turnover(begin, end);
         return Result.success(turnoverReportVO);
+    }
+
+    /**
+     * 用户数量统计
+     * @param begin
+     * @param end
+     * @return
+     */
+    @GetMapping("/userStatistics")
+    public Result userStatistic(
+            @DateTimeFormat(pattern = "yyyy-MM-dd")
+            LocalDate begin,
+            @DateTimeFormat(pattern = "yyyy-MM-dd")
+            LocalDate end
+    ) {
+        log.info("用户数量统计：{} - {}", begin, end);
+        UserReportVO userReportVO = reportService.userStatistic(begin, end);
+        return Result.success(userReportVO);
     }
 
 }
