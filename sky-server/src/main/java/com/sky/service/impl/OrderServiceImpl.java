@@ -544,4 +544,22 @@ public class OrderServiceImpl implements OrderService {
 
         return location;
     }
+
+    /**
+     * 催单
+     * @param  id
+     */
+    @Override
+    public void reminder(Long id) {
+        Orders orders = orderMapper.getById(id);
+        if (orders == null) {
+            throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
+        }
+
+        Map<String, Object> content = new HashMap<>();
+        content.put("type", 2);
+        content.put("orderId", id);
+        content.put("content", "订单号：" + orders.getNumber());
+        webSocketServer.sendToAllClient(JSONObject.toJSONString(content));
+    }
 }

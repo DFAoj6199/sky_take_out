@@ -87,10 +87,27 @@ public class OrderController {
         return Result.success();
     }
 
+    /**
+     * 再来一单
+     * @param id
+     * @return
+     */
     @PostMapping("/repetition/{id}")
     public Result repetition(@PathVariable Long id) {
         log.info("再来一单 {}", id);
         orderService.repetition(id);
+        return Result.success();
+    }
+
+    /**
+     * 催单
+     * @param id
+     * @return
+     */
+    @GetMapping("/reminder/{id}")
+    public Result reminder(@PathVariable Long id) {
+        log.info("不知好歹的 {} 催单了", id);
+        orderService.reminder(id);
         return Result.success();
     }
 
