@@ -15,5 +15,14 @@ public interface WorkSpaceMapper {
     Map<String, Object> getTurnOver(LocalDate now);
 
     @Select("select count(id) from orders where DATE(order_time) = #{now} ")
-    Integer getTotalOrder(LocalDate now);
+    Long getTotalOrder(LocalDate now);
+
+    @Select("select count(id) from orders where status = #{status} and DATE(order_time) = #{now};")
+    Long getByStatus(Integer status, LocalDate now);
+
+    @Select("select count(if(status = 0,null,1)) sold, count(if(status = 0,0,null)) discontinued from dish")
+    Map<String, Long> getDishOverview();
+
+    @Select("select count(if(status = 0,null,1)) sold, count(if(status = 0,0,null)) discontinued from setmeal")
+    Map<String, Long> getSetmealOverview();
 }
