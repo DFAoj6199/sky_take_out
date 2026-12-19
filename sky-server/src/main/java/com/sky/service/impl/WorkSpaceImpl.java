@@ -26,16 +26,16 @@ public class WorkSpaceImpl implements WorkSpaceService {
      */
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public BusinessDataVO businessData() {
-        LocalDate now = LocalDate.now();
-        Integer newUsers = workSpaceMapper.getNewUsers(now);
+    public BusinessDataVO businessData(LocalDate begin, LocalDate end) {
 
-        Map<String, Object> valid = workSpaceMapper.getTurnOver(now);
+        Integer newUsers = workSpaceMapper.getNewUsers(begin, end);
+
+        Map<String, Object> valid = workSpaceMapper.getTurnOver(begin, end);
 
         Double turnover = (Double) valid.get("turnover");
 
         Long validOrderCount = (Long) valid.get("valid_order");
-        Long totalOrderCount = workSpaceMapper.getTotalOrder(now);
+        Long totalOrderCount = workSpaceMapper.getTotalOrder(begin, end);
 
         Double orderCompleteRate = 0D;
         if (totalOrderCount != 0) {
@@ -66,7 +66,7 @@ public class WorkSpaceImpl implements WorkSpaceService {
         LocalDate now = LocalDate.now();
 
         // 获取全部订单
-        Long allOrders = workSpaceMapper.getTotalOrder(now);
+        Long allOrders = workSpaceMapper.getTotalOrder(now, now);
 
         // 已取消订单
         Long cancelOrders = workSpaceMapper.getByStatus(Orders.CANCELLED, now);

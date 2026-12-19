@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletResponse;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -90,6 +92,15 @@ public class ReportController {
         log.info("查询{} ~ {} 销量top10", begin, end);
         SalesTop10ReportVO salesTop10ReportVO = reportService.getTop10(begin, end);
         return Result.success(salesTop10ReportVO);
+    }
+
+    /**
+     * 导出报表
+     */
+    @GetMapping("/export")
+    public void export(HttpServletResponse response) {
+        log.info("导出报表");
+        reportService.report(response);
     }
 
 }

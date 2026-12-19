@@ -3,16 +3,21 @@ package com.sky.service.impl;
 import com.sky.dto.DataOverViewQueryDTO;
 import com.sky.mapper.ReportMapper;
 import com.sky.service.ReportService;
-import com.sky.vo.OrderReportVO;
-import com.sky.vo.SalesTop10ReportVO;
-import com.sky.vo.TurnoverReportVO;
-import com.sky.vo.UserReportVO;
+import com.sky.service.WorkSpaceService;
+import com.sky.vo.*;
 import io.swagger.models.auth.In;
 import org.apache.commons.collections4.list.GrowthList;
+import org.apache.poi.xssf.usermodel.XSSFRow;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import javax.servlet.ServletOutputStream;
+import javax.servlet.http.HttpServletResponse;
+import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -23,6 +28,8 @@ public class ReportServiceImpl implements ReportService {
 
     @Autowired
     private ReportMapper reportMapper;
+    @Autowired
+    private WorkSpaceService workSpaceService;
 
     /**
      * 营业额统计
@@ -188,5 +195,67 @@ public class ReportServiceImpl implements ReportService {
             }
         }
         return sb.toString();
+    }
+
+    /**
+     * 导出报表
+     * @param response
+     */
+    @Override
+    public void report(HttpServletResponse response) {
+        LocalDate begin = LocalDate.now().minusDays(30);
+        LocalDate end = LocalDate.now().minusDays(1);
+
+        try {
+            // 获取总览
+            BusinessDataVO businessDataVO = workSpaceService.businessData(begin, end);
+            InputStream inputStream = new ClassPathResource("运营数据报表模板.xlsx").getInputStream();
+
+            // 获取表格
+            XSSFWorkbook excel = new XSSFWorkbook(inputStream);
+
+            // 获取sheet对象
+            XSSFSheet sheet = excel.getSheetAt(0);
+
+            // 写入范围
+            sheet.getRow(1).getCell(1).setCellValue(begin + "至" + end);
+
+            // 第四、五行
+            XSSFRow row4 = sheet.getRow(3);
+            XSSFRow row5 = sheet.getRow(4);
+            // 写入数据
+            row4.getCell(2).setCellValue(businessDataVO.getTurnover());
+            row4.getCell(4).setCellValue(businessDataVO.getOrderCompletionRate());
+            row4.getCell(6).setCellValue(businessDataVO.getNewUsers());
+            row5.getCell(2).setCellValue(businessDataVO.getValidOrderCount());
+            row5.getCell(4).setCellValue(businessDataVO.getUnitPrice());
+
+            // 写入详细数据
+            for (int i = 7; i < 37; i++) {
+                // 获取该行
+                XSSFRow rowI = sheet.getRow(i);
+                // 获取这一天的数据
+                LocalDate date = begin.plusDays(i - 7);
+                BusinessDataVO businessDataVOI = workSpaceService.businessData(date, date);
+                // 写入
+                rowI.getCell(1).setCellValue(date.toString());
+                rowI.getCell(2).setCellValue(businessDataVOI.getTurnover());
+                rowI.getCell(3).setCellValue(businessDataVOI.getValidOrderCount());
+                rowI.getCell(4).setCellValue(businessDataVOI.getOrderCompletionRate());
+                rowI.getCell(5).setCellValue(businessDataVOI.getUnitPrice());
+                rowI.getCell(6).setCellValue(businessDataVOI.getNewUsers());
+            }
+
+            // 通过输出流下载文件至浏览器
+            ServletOutputStream out = response.getOutputStream();
+            excel.write(out);
+
+            // 关闭资源
+            out.flush();
+            out.close();
+            excel.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }
