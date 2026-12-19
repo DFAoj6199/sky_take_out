@@ -52,5 +52,5 @@ public interface EmployeeMapper {
      * @return
      */
     @Select("select * from employee where id = #{id}")
-    Employee getById(Integer id);
+    Employee getById(Long id);
 }

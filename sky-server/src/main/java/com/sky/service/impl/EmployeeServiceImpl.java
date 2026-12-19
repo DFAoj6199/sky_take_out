@@ -9,10 +9,12 @@ import com.sky.context.BaseContext;
 import com.sky.dto.EmployeeDTO;
 import com.sky.dto.EmployeeLoginDTO;
 import com.sky.dto.EmployeePageQueryDTO;
+import com.sky.dto.PasswordEditDTO;
 import com.sky.entity.Employee;
 import com.sky.enumeration.OperationType;
 import com.sky.exception.AccountLockedException;
 import com.sky.exception.AccountNotFoundException;
+import com.sky.exception.OrderBusinessException;
 import com.sky.exception.PasswordErrorException;
 import com.sky.mapper.EmployeeMapper;
 import com.sky.result.PageResult;
@@ -21,6 +23,7 @@ import io.swagger.models.auth.In;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.DigestUtils;
 
 import java.time.LocalDateTime;
@@ -124,7 +127,7 @@ public class EmployeeServiceImpl implements EmployeeService {
      * @return
      */
     @Override
-    public Employee getById(Integer id) {
+    public Employee getById(Long id) {
         return employeeMapper.getById(id);
     }
 
@@ -139,5 +142,31 @@ public class EmployeeServiceImpl implements EmployeeService {
         Employee employee = new Employee();
         BeanUtils.copyProperties(employeeDTO, employee);
         employeeMapper.update(employee);
+    }
+
+    /**
+     * edit password
+     * @param passwordEditDTO
+     */
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void editPassword(PasswordEditDTO passwordEditDTO) {
+        Long userId = BaseContext.getCurrentId();
+        Employee employee = employeeMapper.getById(userId);
+
+        if (employee == null) {
+            throw new OrderBusinessException(MessageConstant.ACCOUNT_NOT_FOUND);
+        }
+
+        String oldPassword = DigestUtils.md5DigestAsHex(passwordEditDTO.getOldPassword().getBytes());
+        if (!oldPassword.equals(employee.getPassword())) {
+            throw new PasswordErrorException(MessageConstant.PASSWORD_ERROR);
+        }
+
+        String newPassword = DigestUtils.md5DigestAsHex(passwordEditDTO.getNewPassword().getBytes());
+        Employee updateEmp = new Employee();
+        updateEmp.setId(employee.getId());
+        updateEmp.setPassword(newPassword);
+        employeeMapper.update(updateEmp);
     }
 }
